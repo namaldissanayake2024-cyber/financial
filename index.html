@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Analysis Report | Namal Dissanayake</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;700&family=Inter:wght@400;600;800&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .formal-font { font-family: 'Crimson Pro', serif; }
+        
+        #formal-report { display: none; }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 640px) {
+            .pdf-container { padding: 1rem !important; }
+            .formal-header { flex-direction: column; text-align: center; gap: 1rem; }
+            .formal-header div { text-align: center !important; }
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            #formal-report { display: block !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-20">
+
+    <div class="max-w-3xl mx-auto bg-white shadow-xl rounded-xl p-6 sm:p-8 mt-6 mb-10 no-print border-t-4 border-emerald-800 mx-4 sm:mx-auto">
+        <h2 class="text-lg sm:text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+            <span class="bg-emerald-800 text-white p-1 rounded">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A1 1 0 0112 2.414L15.586 6a1 1 0 01.293.707V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd" />
+                </svg>
+            </span>
+            Financial Data Entry
+        </h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+            <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 border-b pb-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-500 uppercase">Client Name</label>
+                    <input type="text" id="uiClient" class="w-full border-b-2 border-gray-100 py-2 outline-none focus:border-emerald-600 text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-500 uppercase">Prepared By</label>
+                    <input type="text" id="uiAdvisor" class="w-full border-b-2 border-gray-100 py-2 outline-none focus:border-emerald-600 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase">Monthly Expenses (A)</label>
+                <input type="number" id="inputA" placeholder="0.00" class="w-full bg-gray-50 p-3 rounded border text-sm">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase">Monthly EMI (B)</label>
+                <input type="number" id="inputB" placeholder="0.00" class="w-full bg-gray-50 p-3 rounded border text-sm">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase">FD Rate % (E)</label>
+                <input type="number" id="inputE" value="7" class="w-full bg-gray-50 p-3 rounded border text-sm">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase">Outstanding Loans (G)</label>
+                <input type="number" id="inputG" placeholder="0.00" class="w-full bg-gray-50 p-3 rounded border text-sm">
+            </div>
+            <div class="sm:col-span-2">
+                <label class="block text-[10px] font-bold text-gray-500 uppercase">Existing Life Insurance (I)</label>
+                <input type="number" id="inputI" placeholder="0.00" class="w-full bg-gray-50 p-3 rounded border text-sm">
+            </div>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row gap-4">
+            <button onclick="calculateAndShow()" class="w-full bg-emerald-800 text-white font-bold py-4 rounded-lg hover:bg-emerald-900 shadow-md transition-all active:scale-95">GENERATE REPORT</button>
+            <button onclick="window.location.reload()" class="w-full sm:w-auto px-8 bg-gray-200 text-gray-600 font-bold py-4 rounded-lg">RESET</button>
+        </div>
+    </div>
+
+    <div id="formal-report" class="max-w-[8.5in] mx-auto bg-white p-6 sm:p-[0.75in] shadow-2xl relative border border-gray-100 mx-2 sm:mx-auto pdf-container">
+        <div class="flex flex-col sm:flex-row justify-between items-center sm:items-start border-b-2 border-gray-800 pb-6 mb-8 formal-header">
+            <div class="text-center sm:text-left">
+                <h1 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tighter uppercase formal-font">Statement of Financial Need</h1>
+                <p class="text-gray-500 text-xs sm:text-sm font-semibold italic">Confidential Life Insurance Gap Analysis</p>
+            </div>
+            <div class="text-center sm:text-right mt-4 sm:mt-0">
+                <p class="text-[10px] font-bold text-gray-400 uppercase">Date Issued</p>
+                <p id="pdfDate" class="text-sm font-bold text-gray-800"></p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 border mb-8">
+            <div class="border-b sm:border-b-0 sm:border-r p-4 bg-gray-50">
+                <p class="text-[9px] font-bold text-gray-400 uppercase mb-1">Prepared For:</p>
+                <p id="pdfClient" class="text-base font-bold text-gray-800">---</p>
+            </div>
+            <div class="p-4 bg-gray-50">
+                <p class="text-[9px] font-bold text-gray-400 uppercase mb-1">Consultant In Charge:</p>
+                <p id="pdfAdvisor" class="text-base font-bold text-gray-800">---</p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full mb-8 text-[12px] sm:text-sm">
+                <thead>
+                    <tr class="bg-gray-800 text-white">
+                        <th class="py-3 px-3 text-left font-bold uppercase">Provision Details</th>
+                        <th class="py-3 px-3 text-right font-bold uppercase">Amount (LKR)</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-700">
+                    <tr class="border-b">
+                        <td class="py-3 px-3">Net Monthly Household Expenses (C)</td>
+                        <td id="resC" class="py-3 px-3 text-right font-bold"></td>
+                    </tr>
+                    <tr class="border-b bg-gray-50/50">
+                        <td class="py-3 px-3 font-medium">Annual Expense Protection (D)</td>
+                        <td id="resD" class="py-3 px-3 text-right font-bold"></td>
+                    </tr>
+                    <tr class="border-b">
+                        <td class="py-3 px-3 italic">Capital required @ <span id="pdfRate"></span>% (F)</td>
+                        <td id="resF" class="py-3 px-3 text-right font-bold text-gray-900"></td>
+                    </tr>
+                    <tr class="border-b bg-gray-50/50">
+                        <td class="py-3 px-3">Outstanding Liabilities (G)</td>
+                        <td id="resG" class="py-3 px-3 text-right font-bold"></td>
+                    </tr>
+                    <tr class="border-b-2 border-gray-800 bg-emerald-50">
+                        <td class="py-3 px-3 font-black uppercase">Gross Requirement (H)</td>
+                        <td id="resH" class="py-3 px-3 text-right font-black"></td>
+                    </tr>
+                    <tr class="border-b">
+                        <td class="py-3 px-3 text-red-600 italic">Less: Existing Cover (I)</td>
+                        <td id="resI" class="py-3 px-3 text-right font-bold text-red-600"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bg-gray-900 text-white p-6 sm:p-8 rounded-sm mb-10 text-center sm:text-left">
+            <p class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-1">Recommended Additional Life Cover (J)</p>
+            <p id="resJ" class="text-3xl sm:text-4xl font-black tracking-tight text-white"></p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between mt-16 gap-10">
+            <div class="w-full sm:w-48 border-t border-gray-400 pt-2 text-center">
+                <p class="text-[10px] font-bold uppercase text-gray-400">Client Signature</p>
+            </div>
+            <div class="w-full sm:w-48 border-t border-gray-400 pt-2 text-center">
+                <p class="text-[10px] font-bold uppercase text-gray-400">Authorized Consultant</p>
+            </div>
+        </div>
+
+        <div class="mt-20 text-center border-t pt-6">
+            <p class="text-gray-800 font-bold text-sm">Designed by Namal Dissanayake.</p>
+            <p class="text-gray-400 font-medium text-[9px] uppercase tracking-[0.3em] mt-1">All rights reserved.</p>
+            
+            <div class="mt-4 no-print">
+                <a href="mailto:your-email@example.com?subject=Financial%20Analysis%20Query" class="inline-flex items-center gap-2 text-emerald-700 font-bold text-xs uppercase border border-emerald-700 px-4 py-2 rounded-full hover:bg-emerald-700 hover:text-white transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                    </svg>
+                    Contact Namal Dissanayake
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="pdf-trigger" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 sm:left-auto sm:right-8 sm:translate-x-0 w-[90%] sm:w-auto no-print">
+        <button onclick="downloadPDF()" class="w-full bg-emerald-800 text-white p-4 rounded-xl shadow-2xl flex items-center justify-center gap-2 font-bold transition-transform active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            SAVE AS PDF
+        </button>
+    </div>
+
+    <script>
+        const formatter = new Intl.NumberFormat('en-LK', {
+            style: 'currency', currency: 'LKR', minimumFractionDigits: 2
+        });
+
+        function calculateAndShow() {
+            const A = parseFloat(document.getElementById('inputA').value) || 0;
+            const B = parseFloat(document.getElementById('inputB').value) || 0;
+            const E = parseFloat(document.getElementById('inputE').value) || 7;
+            const G = parseFloat(document.getElementById('inputG').value) || 0;
+            const I = parseFloat(document.getElementById('inputI').value) || 0;
+            const client = document.getElementById('uiClient').value || "Valued Client";
+            const advisor = document.getElementById('uiAdvisor').value || "Namal Dissanayake";
+
+            if (A <= 0) { alert("Please enter basic monthly expenses."); return; }
+
+            const C = A - B;
+            const D = C * 12;
+            const F = D / (E / 100);
+            const H = F + G;
+            const J = Math.max(0, H - I);
+
+            document.getElementById('pdfClient').innerText = client;
+            document.getElementById('pdfAdvisor').innerText = advisor;
+            document.getElementById('pdfDate').innerText = new Date().toLocaleDateString('en-GB');
+            document.getElementById('pdfRate').innerText = E;
+            
+            document.getElementById('resC').innerText = formatter.format(C);
+            document.getElementById('resD').innerText = formatter.format(D);
+            document.getElementById('resF').innerText = formatter.format(F);
+            document.getElementById('resG').innerText = formatter.format(G);
+            document.getElementById('resH').innerText = formatter.format(H);
+            document.getElementById('resI').innerText = "(" + formatter.format(I) + ")";
+            document.getElementById('resJ').innerText = formatter.format(J);
+
+            document.getElementById('formal-report').style.display = 'block';
+            document.getElementById('pdf-trigger').classList.remove('hidden');
+            
+            document.getElementById('formal-report').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('formal-report');
+            const opt = {
+                margin: 0,
+                filename: 'Financial_Assessment.pdf',
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 3, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().from(element).set(opt).save();
+        }
+    </script>
+</body>
+</html>
